@@ -76,7 +76,7 @@ public class StartCreation : MonoBehaviour
     public LinkedListSize linkedListSize;
     public TextMeshProUGUI TryAgain , YouWon; 
     public Button SpawnButton , LinkedListGame , VerifyStepButton; 
-    public GameObject HeadNode, TailNode;
+    public GameObject HeadNode, TailNode , verifyStepObject , insertObject;
     private JointINFO jointINFO;
     public StateTracker stateTracker;
 
@@ -108,8 +108,6 @@ public class StartCreation : MonoBehaviour
         JointINFO HeadNodeINFO = HeadNode.GetComponent<JointINFO>();
         JointINFO TailNodeINFO = TailNode.GetComponent<JointINFO>();
         Debug.Log("Head node joint ID:" + HeadNodeINFO.JointID);
-        //Debug.Log("Object spawner ID:" + objectSpawner.parentCloneIDs[0]);
-        
         
 
         if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneObjects.Count - 1)
@@ -162,6 +160,9 @@ public class StartCreation : MonoBehaviour
                                     yield return new WaitForSeconds(4f);
 
                                     YouWon.gameObject.SetActive(false);
+
+                                    insertObject.gameObject.SetActive(true);
+                                    verifyStepObject.gameObject.SetActive(false);
 
                                 }
                             }
@@ -522,7 +523,9 @@ public class StartCreation : MonoBehaviour
 
     public void StartVerifyStepForStacksCreation()
     {
+
         StartCoroutine(VerifyStepForStacksCreation());
+
     }
 
 }

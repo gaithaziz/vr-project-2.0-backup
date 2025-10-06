@@ -156,8 +156,6 @@ public class StartInserting : MonoBehaviour
                 GameObject SpawnedNode = objectSpawner.parentCloneObjects[objectSpawner.parentCloneObjects.Count - 1];
                 JointINFO SpawnedNodeINFO = SpawnedNode.GetComponent<JointINFO>();
 
-                Debug.Log("trololol");
-
                 if (SpawnedNodeINFO.JointID == 0)
                 {
                     Debug.Log("Step verified 11");
@@ -228,10 +226,18 @@ public class StartInserting : MonoBehaviour
 
             if (CurrentStep == 2)
             {
-                if (true)
-                {
+                
                     
                     Debug.Log("Game won");
+
+                    GameObject SpawnedNode = objectSpawner.parentCloneObjects[objectSpawner.parentCloneObjects.Count - 1];
+                    Transform ChildTransform = SpawnedNode.transform.Find("New");
+
+                    if (ChildTransform != null)
+                    {
+                        GameObject Child = ChildTransform.gameObject;
+                        Destroy(Child);
+                    }
 
 
                     YouWon.gameObject.SetActive(true);
@@ -265,37 +271,9 @@ public class StartInserting : MonoBehaviour
                     }
 
                     VerifyStep.gameObject.SetActive(false);
-                }
-                else
-                {
-                    Debug.Log("Didn’t spawn node or New node is not connected");
 
-                    stateTracker.RestoreState();
-                    stateTracker.RestoreHeadNTailState();
-                    stateTracker.RestorePNodeState();
-
-                    VerifyStep.interactable = false;
-                    VerifyStep.GetComponent<Image>().enabled = false;
-                    foreach (Transform child in VerifyStep.transform)
-                    {
-                        child.gameObject.SetActive(false);
-                    }
-
-                    TryAgain.gameObject.SetActive(true);
-                    yield return new WaitForSeconds(3f);
-                    TryAgain.gameObject.SetActive(false);
-
-                    objectSpawnerButton.SetActive(true);
-
-                    VerifyStep.interactable = true;
-                    VerifyStep.GetComponent<Image>().enabled = true;
-                    foreach (Transform child in VerifyStep.transform)
-                    {
-                        child.gameObject.SetActive(true);
-                    }
-
-                }
-
+                CreateLL.gameObject.SetActive(true);
+                VerifyStepObject.gameObject.SetActive(false);
 
             }
         }
@@ -597,6 +575,16 @@ public class StartInserting : MonoBehaviour
                 {
                     CurrentStep++;
                     Debug.Log("Game won");
+                    GameObject SpawnedNode = objectSpawner.parentCloneObjects[objectSpawner.parentCloneObjects.Count - 1];
+                    Transform ChildTransform = SpawnedNode.transform.Find("New");
+
+                    if (ChildTransform != null)
+                    {
+                        GameObject Child = ChildTransform.gameObject;
+                        Destroy(Child);
+                    }
+                  
+
 
                     objectSpawner.gameObject.SetActive(true);
                     objectSpawner.FixCloneOrder();
@@ -632,6 +620,9 @@ public class StartInserting : MonoBehaviour
                     }
 
                     VerifyStep.gameObject.SetActive(false);
+
+                    CreateLL.gameObject.SetActive(true);
+                    VerifyStepObject.gameObject.SetActive(false);
                 }
                 else
                 {
@@ -704,7 +695,7 @@ public class StartInserting : MonoBehaviour
 
         
 
-        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneIDs[objectSpawner.parentCloneIDs.Count - 2] && CurrentStep <= StartingNodeNum + 1)
+        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneObjects.Count - 2 && CurrentStep <= StartingNodeNum + 1)
         {
             if (CurrentStep == 0)
             {
@@ -774,9 +765,9 @@ public class StartInserting : MonoBehaviour
             else if (CurrentStep > 0 && CurrentStep <= InsertingPosition) 
             {
 
-                JointINFO PNodeINFO = PNode.gameObject.GetComponent<JointINFO>();   
-                
-                if (PNodeINFO.JointID == CurrentStep - 1)
+                JointINFO PNodeINFO = PNode.gameObject.GetComponent<JointINFO>();
+
+                if (PNodeINFO.JointID == CurrentStep - 1) 
                 {
                     Debug.Log("Step verified 22");
 
@@ -804,7 +795,7 @@ public class StartInserting : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("PNode problem");
+                    Debug.Log("PNode not attached correctly");
 
                     stateTracker.RestoreState();
                     stateTracker.RestoreHeadNTailState();
@@ -870,7 +861,7 @@ public class StartInserting : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("Didn’t spawn object");
+                    Debug.Log("Tail node or Pnode issue");
 
                     stateTracker.RestoreState();
                     stateTracker.RestoreHeadNTailState();
@@ -899,12 +890,49 @@ public class StartInserting : MonoBehaviour
             
         }
 
-        else if(HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneIDs[objectSpawner.parentCloneIDs.Count - 1] && CurrentStep == StartingNodeNum + 2)
+        else if(HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneObjects.Count - 1 && (CurrentStep == StartingNodeNum + 2 || CurrentStep == StartingNodeNum + 3)) // Bug
         {
-            if (!PNode.activeSelf)
+            JointINFO PNodeINFO = PNode.gameObject.GetComponent<JointINFO>();
+
+            if (PNode.activeSelf && CurrentStep == StartingNodeNum + 2 && PNodeINFO.JointID == StartingNodeNum - 1)
+            {
+                Debug.Log("Step verified 24");
+
+                stateTracker.TrackState();
+                stateTracker.TrackHeadNTailState();
+                stateTracker.TrackPNodeState();
+
+                CurrentStep++;
+
+                VerifyStep.interactable = false;
+                VerifyStep.GetComponent<Image>().enabled = false;
+                foreach (Transform child in VerifyStep.transform)
+                {
+                    child.gameObject.SetActive(false);
+                }
+
+                yield return new WaitForSeconds(3f);
+
+                VerifyStep.interactable = true;
+                VerifyStep.GetComponent<Image>().enabled = true;
+                foreach (Transform child in VerifyStep.transform)
+                {
+                    child.gameObject.SetActive(true);
+                }
+            }
+            else if (!PNode.activeSelf && CurrentStep == StartingNodeNum + 3)
             {
                 CurrentStep++;
                 Debug.Log("Game won");
+
+                GameObject SpawnedNode = objectSpawner.parentCloneObjects[objectSpawner.parentCloneObjects.Count - 1];
+                Transform ChildTransform = SpawnedNode.transform.Find("New");
+
+                if (ChildTransform != null)
+                {
+                    GameObject Child = ChildTransform.gameObject;
+                    Destroy(Child);
+                }
 
                 objectSpawner.gameObject.SetActive(true);
                 objectSpawner.FixCloneOrder();
@@ -940,10 +968,13 @@ public class StartInserting : MonoBehaviour
                 }
 
                 VerifyStep.gameObject.SetActive(false);
+
+                CreateLL.gameObject.SetActive(true);
+                VerifyStepObject.gameObject.SetActive(false);
             }
             else
             {
-                Debug.Log("Didn’t spawn object");
+                Debug.Log("PNode not attached correctly or not deleted");
 
                 stateTracker.RestoreState();
                 stateTracker.RestoreHeadNTailState();
@@ -960,8 +991,6 @@ public class StartInserting : MonoBehaviour
 
                 yield return new WaitForSeconds(3f);
 
-                TryAgain.gameObject.SetActive(false);
-
                 objectSpawnerButton.SetActive(true);
 
                 TryAgain.gameObject.SetActive(false);
@@ -972,10 +1001,13 @@ public class StartInserting : MonoBehaviour
                     child.gameObject.SetActive(true);
                 }
             }
+
+           
+          
         }
         else
         {
-            Debug.Log("Head and Tail nodes are not attached");
+            Debug.Log("Head and Tail nodes are not attached or object didnt spawn");
 
             stateTracker.RestoreState();
             stateTracker.RestoreHeadNTailState();
@@ -1010,7 +1042,7 @@ public class StartInserting : MonoBehaviour
 
         
 
-        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneIDs[objectSpawner.parentCloneIDs.Count - 2] && CurrentStep <= StartingNodeNum + 1)
+        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneObjects.Count - 2 && CurrentStep <= StartingNodeNum + 1)
         {
             if (CurrentStep == 0)
             {
@@ -1142,8 +1174,7 @@ public class StartInserting : MonoBehaviour
         else if(HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == StartingNodeNum && CurrentStep == 2)
         {
             
-            if (true)
-            {
+            
                 DeleteSelf VerifyStepObjectDELETE = VerifyStepObject.gameObject.GetComponent<DeleteSelf>();
                 VerifyStepObjectDELETE.DeleteChild();
                 CurrentStep++;
@@ -1188,37 +1219,6 @@ public class StartInserting : MonoBehaviour
                 }
 
                 VerifyStep.gameObject.SetActive(false);
-            }
-            else
-            {
-                Debug.Log("Didn’t spawn object");
-
-                stateTracker.RestoreState();
-                stateTracker.RestoreHeadNTailState();
-
-                VerifyStep.interactable = false;
-                VerifyStep.GetComponent<Image>().enabled = false;
-                foreach (Transform child in VerifyStep.transform)
-                {
-                    child.gameObject.SetActive(false);
-                }
-
-                TryAgain.gameObject.SetActive(true);
-
-                yield return new WaitForSeconds(3f);
-
-                TryAgain.gameObject.SetActive(false);
-
-                objectSpawnerButton.SetActive(true);
-
-                TryAgain.gameObject.SetActive(false);
-                VerifyStep.interactable = true;
-                VerifyStep.GetComponent<Image>().enabled = true;
-                foreach (Transform child in VerifyStep.transform)
-                {
-                    child.gameObject.SetActive(true);
-                }
-            }
         }
         else
         {

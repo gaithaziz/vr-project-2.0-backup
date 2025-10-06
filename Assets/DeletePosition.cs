@@ -36,7 +36,7 @@ public class DeletePosition : MonoBehaviour
     /// </summary>
     public void IncreasePosition()
     {
-        if (position < objectSpawner.parentCloneObjects.Count)
+        if (position < objectSpawner.parentCloneObjects.Count - 1)
         {
             position++;
             UpdatePosition();
@@ -77,7 +77,7 @@ public class DeletePosition : MonoBehaviour
     {
         if (objectSpawner.parentCloneObjects.Count > 0)
         {
-            position = objectSpawner.parentCloneObjects.Count;
+            position = objectSpawner.parentCloneObjects.Count - 1;
             UpdatePosition();
         }
     }

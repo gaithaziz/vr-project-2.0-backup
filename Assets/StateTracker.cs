@@ -476,21 +476,30 @@ public class StateTracker : MonoBehaviour
                 joint.connectedBody = SecondNode.GetComponent<Rigidbody>();
             }
 
+            FirstNode.gameObject.SetActive(true);
+            CloneID FirstNodeID = FirstNode.GetComponent<CloneID>();
+            FirstNodeID.id = i;
+
             Transform child = FirstNode.transform.Find("New");
             if (child != null)
             {
                 Destroy(child.gameObject);
             }
+            //FirstNode.gameObject.SetActive(false);
 
         }
 
-        if (objectSpawner.parentCloneObjects.Count > 1)
+        if (objectSpawner.parentCloneObjects.Count > 0)
         {
-            Transform lastchild = objectSpawner.parentCloneObjects[objectSpawner.parentCloneObjects.Count - 1].transform.Find("New");
+            GameObject lastParent = objectSpawner.parentCloneObjects[objectSpawner.parentCloneObjects.Count - 1];
+            lastParent.gameObject.SetActive(true);
+            Transform lastchild = lastParent.transform.Find("New");
+            
             if (lastchild != null)
             {
                 Destroy(lastchild.gameObject);
             }
+            //lastParent.gameObject.SetActive(false);
             Debug.Log("Restoration completed.");
         }
 

@@ -167,6 +167,8 @@ public class Push : MonoBehaviour
                 VerifyStepObjectDELETE.DeleteChild();
                 Debug.Log("Game won");
                 objectSpawner.FixCloneOrderForStack();
+
+                TopNodeINFO.JointID = 0;
                 CurrentStep = 0;
 
                 YouWon.gameObject.SetActive(true);

@@ -138,18 +138,20 @@ public class ObjectSpawner : MonoBehaviour
     {
         parentCloneObjects.Sort((a, b) => b.transform.position.z.CompareTo(a.transform.position.z));
         parentCloneIDs.Clear();
-        parentCloneIDs.Add(0);
 
-        for (int i = 0; i < parentCloneObjects.Count - 1; i++)
+        for (int i = 0; i < parentCloneObjects.Count; i++)
         {
             GameObject currentNode = parentCloneObjects[i];
             JointINFO currentNodeINFO = currentNode.GetComponent<JointINFO>();
             currentNodeINFO.JointID = i + 1;
+
             currentNode.name = "ParentClone_" + i.ToString();
-            if (i > 0)
-            {
-                parentCloneIDs.Add(i);
-            }
+            currentNode.gameObject.SetActive(true);
+            CloneID currentNodeID = currentNode.GetComponent<CloneID>();
+            currentNodeID.id = i;
+
+            parentCloneIDs.Add(i);
+            
         }
 
         JointINFO HeadNodeINFO = HeadNode.GetComponent<JointINFO>();
@@ -174,25 +176,31 @@ public class ObjectSpawner : MonoBehaviour
 
         parentCloneIDs.Clear();
 
-        if (parentCloneObjects.Count > 0)
-        {
-            GameObject bottomNode = parentCloneObjects[0];
-            JointINFO bottomNodeINFO = bottomNode.GetComponent<JointINFO>();
-            bottomNodeINFO.JointID = 0;
-        }
-
-        // Assign JointID and update names in ascending order.
         for (int i = 0; i < parentCloneObjects.Count; i++)
         {
             GameObject currentNode = parentCloneObjects[i];
+            CloneID currentNodeID = currentNode.GetComponent<CloneID>();
             JointINFO currentNodeINFO = currentNode.GetComponent<JointINFO>();
-            currentNodeINFO.JointID = i;
-            currentNode.name = "ParentClone_" + i.ToString();
+
+            currentNodeID.id = i;
+
+            if (i < parentCloneObjects.Count - 1)
+            {
+                currentNodeINFO.JointID = i + 1;
+            }
+            else
+            {
+                currentNodeINFO.JointID = -1; 
+            }
+
+            currentNode.name = "ParentClone_" + i;
             parentCloneIDs.Add(i);
         }
 
-        Debug.Log("Stack nodes have been reordered with the bottom node as ParentClone_0.");
+        Debug.Log("Stack reordered. Top node = ID 0, each node's JointID points to the one below.");
     }
+
+
 }
 
 /// <summary>

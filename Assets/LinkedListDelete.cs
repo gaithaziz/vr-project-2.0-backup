@@ -1,6 +1,8 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using Unity.Properties;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -108,7 +110,7 @@ public class LinkedListDelete : MonoBehaviour
         JointINFO HeadNodeINFO = HeadNode.GetComponent<JointINFO>();
         JointINFO TailNodeINFO = TailNode.GetComponent<JointINFO>();
 
-        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneIDs[objectSpawner.parentCloneIDs.Count - 1] && CurrentStep < 1)
+        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneObjects.Count - 1 && CurrentStep < 1)
         {
             if (CurrentStep == 0)
             {
@@ -172,7 +174,7 @@ public class LinkedListDelete : MonoBehaviour
                 }
             }
         }
-        else if (HeadNodeINFO.JointID == 1 && TailNodeINFO.JointID == objectSpawner.parentCloneIDs[objectSpawner.parentCloneIDs.Count - 1] && CurrentStep > 0)
+        else if (HeadNodeINFO.JointID == 1 && TailNodeINFO.JointID == objectSpawner.parentCloneObjects.Count - 1 && CurrentStep > 0)
         {
             if (CurrentStep == 1)
             {
@@ -334,7 +336,7 @@ public class LinkedListDelete : MonoBehaviour
         JointINFO HeadNodeINFO = HeadNode.GetComponent<JointINFO>();
         JointINFO TailNodeINFO = TailNode.GetComponent<JointINFO>();
 
-        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneIDs[objectSpawner.parentCloneIDs.Count - 1])
+        if (HeadNodeINFO.JointID == 0 && (TailNodeINFO.JointID == objectSpawner.parentCloneObjects.Count - 1 || TailNodeINFO.JointID == objectSpawner.parentCloneObjects.Count))
         {
             if (CurrentStep <= DeletingPosition)
             {
@@ -497,7 +499,7 @@ public class LinkedListDelete : MonoBehaviour
             else if (CurrentStep == TotalSteps - 1)
             {
                 JointINFO PNodeINFO = PNode.GetComponent<JointINFO>();
-                if (!PNode.activeSelf && NodeToBeDeleted == null && !QNode.activeSelf)
+                if (!PNode.activeSelf && NodeToBeDeleted == null && !QNode.activeSelf) // GLITCH
                 {
                     Debug.Log("Game won!");
                     CurrentStep = 0;
@@ -591,7 +593,6 @@ public class LinkedListDelete : MonoBehaviour
 
     public IEnumerator Dequeue()
     {
-
         for (int i = objectSpawner.parentCloneObjects.Count - 1; i >= 0; i--)
         {
             if (objectSpawner.parentCloneObjects[i] == null)
@@ -607,20 +608,20 @@ public class LinkedListDelete : MonoBehaviour
 
         if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == StartingNodeNum - 1)
         {
-            if(CurrentStep == 0)
+            if (CurrentStep == 0)
             {
-
                 if (PNodeINFO.JointID == 0)
                 {
                     Debug.Log("Step verified 20");
                     CurrentStep++;
-                    
+
                     stateTracker.TrackState();
                     stateTracker.TrackHeadNTailState();
                     stateTracker.TrackPNodeState();
 
                     VerifyStep.interactable = false;
                     VerifyStep.GetComponent<Image>().enabled = false;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(false);
@@ -630,14 +631,13 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = true;
                     VerifyStep.GetComponent<Image>().enabled = true;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(true);
                     }
-
-                    
                 }
-                else
+                else // glitched and should be removed 
                 {
                     Debug.Log("P node not attached correctly");
 
@@ -647,6 +647,7 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = false;
                     VerifyStep.GetComponent<Image>().enabled = false;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(false);
@@ -660,30 +661,61 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = true;
                     VerifyStep.GetComponent<Image>().enabled = true;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(true);
                     }
                 }
             }
-            
+
+            else
+            {
+                Debug.Log("Head or Tail node not attached correctly");
+
+                stateTracker.RestoreState();
+                stateTracker.RestoreHeadNTailState();
+                stateTracker.RestorePNodeState();
+
+                VerifyStep.interactable = false;
+                VerifyStep.GetComponent<Image>().enabled = false;
+
+                foreach (Transform child in VerifyStep.transform)
+                {
+                    child.gameObject.SetActive(false);
+                }
+
+                TryAgain.gameObject.SetActive(true);
+
+                yield return new WaitForSeconds(3f);
+
+                TryAgain.gameObject.SetActive(false);
+
+                VerifyStep.interactable = true;
+                VerifyStep.GetComponent<Image>().enabled = true;
+
+                foreach (Transform child in VerifyStep.transform)
+                {
+                    child.gameObject.SetActive(true);
+                }
+            }
         }
         else if (HeadNodeINFO.JointID == 1 && TailNodeINFO.JointID == StartingNodeNum - 1)
         {
             if (CurrentStep == 1)
             {
-             
                 if (PNodeINFO.JointID == 0)
                 {
                     Debug.Log("Step verified 21");
                     CurrentStep++;
-                    
+
                     stateTracker.TrackState();
                     stateTracker.TrackHeadNTailState();
                     stateTracker.TrackPNodeState();
 
                     VerifyStep.interactable = false;
                     VerifyStep.GetComponent<Image>().enabled = false;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(false);
@@ -693,6 +725,7 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = true;
                     VerifyStep.GetComponent<Image>().enabled = true;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(true);
@@ -700,7 +733,7 @@ public class LinkedListDelete : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("P or Q or tail node not attached correctly ");
+                    Debug.Log("P or Q or tail node not attached correctly");
 
                     stateTracker.RestoreState();
                     stateTracker.RestoreHeadNTailState();
@@ -708,6 +741,7 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = false;
                     VerifyStep.GetComponent<Image>().enabled = false;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(false);
@@ -721,6 +755,7 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = true;
                     VerifyStep.GetComponent<Image>().enabled = true;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(true);
@@ -729,8 +764,6 @@ public class LinkedListDelete : MonoBehaviour
             }
             else if (CurrentStep == 2)
             {
-                
-
                 if (!PNode.activeSelf)
                 {
                     Debug.Log("Game won");
@@ -738,6 +771,7 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = false;
                     VerifyStep.GetComponent<Image>().enabled = false;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(false);
@@ -752,12 +786,13 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = true;
                     VerifyStep.GetComponent<Image>().enabled = true;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(true);
                     }
+
                     VerifyStep.gameObject.SetActive(false);
-                    
 
                     objectSpawner.FixCloneOrder();
                 }
@@ -771,6 +806,7 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = false;
                     VerifyStep.GetComponent<Image>().enabled = false;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(false);
@@ -784,6 +820,7 @@ public class LinkedListDelete : MonoBehaviour
 
                     VerifyStep.interactable = true;
                     VerifyStep.GetComponent<Image>().enabled = true;
+
                     foreach (Transform child in VerifyStep.transform)
                     {
                         child.gameObject.SetActive(true);
@@ -801,6 +838,7 @@ public class LinkedListDelete : MonoBehaviour
 
             VerifyStep.interactable = false;
             VerifyStep.GetComponent<Image>().enabled = false;
+
             foreach (Transform child in VerifyStep.transform)
             {
                 child.gameObject.SetActive(false);
@@ -814,13 +852,14 @@ public class LinkedListDelete : MonoBehaviour
 
             VerifyStep.interactable = true;
             VerifyStep.GetComponent<Image>().enabled = true;
+
             foreach (Transform child in VerifyStep.transform)
             {
                 child.gameObject.SetActive(true);
             }
         }
-
     }
+
 
     private IEnumerator DeleteEnd()
     {
@@ -831,7 +870,10 @@ public class LinkedListDelete : MonoBehaviour
         JointINFO PNodeINFO = PNode.GetComponent<JointINFO>();
         JointINFO QNodeINFO = QNode.GetComponent<JointINFO>();
 
-        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == objectSpawner.parentCloneIDs[objectSpawner.parentCloneIDs.Count - 1])
+        Debug.Log("current step: " + CurrentStep);
+        Debug.Log("total steps: " + TotalSteps);
+
+        if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == DeletingPosition)
         {
             if (CurrentStep <= DeletingPosition)
             {
@@ -894,9 +936,10 @@ public class LinkedListDelete : MonoBehaviour
             }
 
         }
-        else if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == DeletingPosition - 1 && CurrentStep > DeletingPosition)
+        else if (HeadNodeINFO.JointID == 0 && TailNodeINFO.JointID == DeletingPosition - 1)
         {
-            if (CurrentStep == TotalSteps - 2)
+
+            if (CurrentStep == TotalSteps - 1)
             {
 
                 if (PNodeINFO.JointID == DeletingPosition && QNodeINFO.JointID == DeletingPosition - 1)
@@ -955,9 +998,11 @@ public class LinkedListDelete : MonoBehaviour
                     }
                 }
             }
-            else if (CurrentStep == TotalSteps - 1)
+            else if (CurrentStep == TotalSteps)
             {
-                if (!PNode.activeSelf && !QNode.activeSelf && NodeToBeDeleted == null)
+                Debug.Log("Correct");
+
+                if (!PNode.activeSelf && !QNode.activeSelf && objectSpawner.parentCloneObjects.Count == DeletingPosition)
                 {
                     Debug.Log("Game won");
                     CurrentStep = 0;

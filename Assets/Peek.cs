@@ -29,7 +29,7 @@ public class Peek : MonoBehaviour
     public void PeekIndexTail()
     {
         PeekIndex = objectSpawner.parentCloneObjects.Count - 1;
-        PeekStatus.text = "Peek Status: Back";
+        PeekStatus.text = "Peek Status: Rear";
     }
 
     // Method to add the ChangeColorWhenGrabbed script to all objects in the list

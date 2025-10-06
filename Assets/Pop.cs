@@ -35,9 +35,10 @@ public class Pop : MonoBehaviour
         if (CurrentStep == 0)
         {
             JointINFO PNodeINFO = PNode.GetComponent<JointINFO>();
+           
 
             // If PNode is correctly disconnected (JointID == 0)
-            if (PNodeINFO.JointID == 0)
+            if (PNodeINFO.JointID == 0 && TopNodeINFO.JointID == 0)
             {
                 Debug.Log("Step verified 1");
 
@@ -70,7 +71,7 @@ public class Pop : MonoBehaviour
             }
             else
             {
-                Debug.Log("Top Node not disconnected correctly");
+                Debug.Log("P or Top Node not disconnected correctly");
 
                 // Disable the verify button temporarily
                 VerifyStep.interactable = false;
@@ -182,6 +183,7 @@ public class Pop : MonoBehaviour
 
                 // Fix the order of the clones in the stack
                 objectSpawner.FixCloneOrderForStack();
+                TopNodeINFO.JointID = 0;
 
                 // Reset the step and counters
                 CurrentStep = 0;

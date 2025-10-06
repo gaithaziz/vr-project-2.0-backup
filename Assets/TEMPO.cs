@@ -21,7 +21,7 @@ public class LinkedListSize : MonoBehaviour
     // Method to randomize the desired size between 2 and 5
     public void Randomize()
     {
-        DesiredSize = Random.Range(2, 5);
+        DesiredSize = Random.Range(2, 6);
         UpdateDesiredSize();
     }
 
